@@ -1,0 +1,46 @@
+{
+  "source_video": "/Users/abhishek/Downloads/GH010021.MP4",
+  "sample_frame": "frames/GH010021.MP4.png",
+  "machine": {
+    "vendor_family": "Fresenius",
+    "model": "4008 S",
+    "detected_from_frame": true
+  },
+  "session_state": "Preparation",
+  "readings": {
+    "uf_volume_ml": {
+      "value": 0,
+      "unit": "ml",
+      "confidence": "visual_low_ocr"
+    },
+    "uf_time_left": {
+      "value": "0:00",
+      "unit": "h:min",
+      "confidence": 0.5
+    },
+    "uf_rate_ml_h": {
+      "value": 0,
+      "unit": "ml/h",
+      "confidence": "visual_low_ocr"
+    },
+    "uf_goal_ml": {
+      "value": 0,
+      "unit": "ml",
+      "confidence": "visual_low_ocr"
+    },
+    "effective_blood_flow_ml_min": {
+      "value": 263,
+      "unit": "ml/min",
+      "confidence": 1.0
+    },
+    "cumulative_blood_volume_l": {
+      "value": 0.0,
+      "unit": "l",
+      "confidence": 1.0
+    }
+  },
+  "notes": [
+    "The first raw video frame is overexposed, but the readable thumbnail/frame confirms the right-side readings can be extracted.",
+    "A robust pipeline should crop fixed screen regions and apply OCR plus numeric fallbacks for single-zero fields."
+  ]
+}
