@@ -14,7 +14,6 @@ This pipeline:
 """
 
 import json
-import subprocess
 import sys
 import tempfile
 import time
@@ -25,7 +24,11 @@ from typing import Optional
 
 import cv2
 import numpy as np
+from paddleocr import PaddleOCR
 from PIL import Image
+
+# Initialize Paddle OCR
+OCR = PaddleOCR(use_angle_cls=True, lang='en', show_log=False)
 
 # ============================================================================
 # Configuration for Fresenius 4008 S
@@ -195,24 +198,33 @@ def crop_reading_box(frame: np.ndarray, box: tuple) -> Image.Image:
 
 def run_ocr_on_image(image_path: Path) -> Optional[str]:
     """
-    Run Apple Vision OCR on an image using the vision_ocr.swift script.
+    Run Paddle OCR on an image.
 
     Returns:
-        Extracted text or None if OCR failed
+        Tab-delimited OCR output lines or None if OCR failed
     """
-    vision_script = Path(__file__).parent / "vision_ocr.swift"
-
-    if not vision_script.exists():
-        return None
-
     try:
-        result = subprocess.run(
-            ["swift", str(vision_script), str(image_path)],
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-        return result.stdout.strip() if result.returncode == 0 else None
+        results = OCR.ocr(str(image_path), cls=True)
+
+        lines = []
+        for result in results[0] if results else []:
+            bbox, (text, confidence) = result
+            text = text.strip()
+            if not text:
+                continue
+
+            # bbox is [[x1,y1],[x2,y2],[x3,y3],[x4,y4]]
+            xs = [point[0] for point in bbox]
+            ys = [point[1] for point in bbox]
+            x = min(xs)
+            y = min(ys)
+            w = max(xs) - x
+            h = max(ys) - y
+
+            text = text.replace("\t", " ").replace("\n", " ")
+            lines.append(f"{x:.0f}\t{y:.0f}\t{w:.0f}\t{h:.0f}\t{confidence:.3f}\t{text}")
+
+        return "\n".join(lines) if lines else None
     except Exception as e:
         print(f"    OCR error: {e}", file=sys.stderr)
         return None

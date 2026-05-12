@@ -8,14 +8,14 @@ The pipeline performs the following steps:
 
 1. **Frame Extraction** — Extracts frames from video at regular intervals (default: 1 second)
 2. **Region Cropping** — Crops predefined reading value boxes from each frame
-3. **OCR Processing** — Uses Apple's Vision framework to extract text from the reading boxes
+3. **OCR Processing** — Uses Paddle OCR to extract text from the reading boxes
 4. **Text Parsing** — Validates and normalizes extracted values (numbers, time durations)
 5. **JSON Output** — Saves structured readings with confidence scores
 
 ## Features
 
 - ✓ Automated end-to-end processing
-- ✓ Batch processing of multiple videos
+- ✓ Batch processing of multiple videosp
 - ✓ Confidence scores for each reading
 - ✓ Validates numeric and time formats
 - ✓ Detailed logging and error handling
@@ -25,18 +25,26 @@ The pipeline performs the following steps:
 
 ### Prerequisites
 
-- Python 3.8+
-- macOS (for Vision framework OCR)
-- Swift toolchain (usually included with Xcode)
+- Python 3.10
+- `python3.10` should be available on your PATH
 
 ### Installation
 
 1. Clone/navigate to the project directory
-2. Install Python dependencies:
+2. Create and activate a Python 3.10 virtual environment:
+
+```bash
+python3.10 -m venv .venv
+source .venv/bin/activate
+```
+
+3. Install Python dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
+
+If `python3.10` is not installed, install it through your OS package manager or a Python version manager such as `pyenv`. If your system does not already provide Python 3.10, you must install it before running this project.
 
 ## Usage
 
@@ -193,11 +201,12 @@ To find new coordinates:
 2. View it and measure pixel positions of the reading boxes
 3. Update the coordinates in the `READING_BOXES` dictionary
 
-### Changing OCR Strategy
+### OCR Strategy
 
-The pipeline currently uses Apple's Vision framework for OCR (in `vision_ocr.swift`). To use different OCR:
-1. Implement an alternative OCR function
-2. Update the `run_ocr_on_image()` function in `pipeline.py`
+The pipeline uses open-source Tesseract OCR via `pytesseract`.
+
+The existing `vision_ocr.swift` helper is no longer required for OCR processing.
+If you want to change OCR behavior, update the `run_ocr_on_image()` function in `pipeline.py`.
 
 ## Troubleshooting
 
@@ -216,7 +225,7 @@ The pipeline currently uses Apple's Vision framework for OCR (in `vision_ocr.swi
 
 ## Performance
 
-Typical processing times (on modern macOS):
+Typical processing times on modern hardware:
 - **Frame extraction**: 10-50ms per frame
 - **OCR processing**: 100-500ms per frame
 - **Overall**: 2-10 minutes for a typical 10-minute video at 1-second intervals
